@@ -1,0 +1,65 @@
+version: "3.9"
+
+services:
+  web:
+    build: .
+    image: dataforge:latest
+    command: uvicorn app.main:app --host 0.0.0.0 --port 8000
+    environment:
+      - DB_URL=sqlite:///./dataforge.db
+      - BROKER_URL=memory://
+      - CELERY_TASK_ALWAYS_EAGER=true
+    ports:
+      - "8000:8000"
+    volumes:
+      - ./:/app
+    profiles: ["default"]
+
+  redis:
+    image: redis:7-alpine
+    ports:
+      - "6379:6379"
+    profiles: ["production"]
+
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      - POSTGRES_USER=dataforge
+      - POSTGRES_PASSWORD=dataforge
+      - POSTGRES_DB=dataforge
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    profiles: ["production"]
+
+  worker:
+    build: .
+    image: dataforge:latest
+    command: python -m celery -A app.celery_app worker --loglevel=info
+    environment:
+      - DB_URL=postgresql+psycopg://dataforge:dataforge@postgres:5432/dataforge
+      - BROKER_URL=redis://redis:6379/0
+      - CELERY_TASK_ALWAYS_EAGER=false
+    depends_on:
+      - redis
+      - postgres
+    profiles: ["production"]
+
+  web-prod:
+    build: .
+    image: dataforge:latest
+    command: uvicorn app.main:app --host 0.0.0.0 --port 8000
+    environment:
+      - DB_URL=postgresql+psycopg://dataforge:dataforge@postgres:5432/dataforge
+      - BROKER_URL=redis://redis:6379/0
+      - CELERY_TASK_ALWAYS_EAGER=false
+    depends_on:
+      - redis
+      - postgres
+    ports:
+      - "8000:8000"
+    profiles: ["production"]
+
+volumes:
+  pgdata:

@@ -1,0 +1,26 @@
+<table class="w-full text-sm">
+  <thead class="text-xs uppercase text-slate-400 border-b border-slate-800">
+    <tr>
+      <th class="text-left py-2">Title</th>
+      <th class="text-left py-2">URL</th>
+      <th class="text-left py-2">Lang</th>
+      <th class="text-right py-2">Tokens</th>
+      <th class="text-left py-2">Added</th>
+    </tr>
+  </thead>
+  <tbody>
+    {% if docs %}
+      {% for d in docs %}
+      <tr class="border-b border-slate-800/60">
+        <td class="py-2 pr-4">{{ d.title }}</td>
+        <td class="py-2 pr-4 text-slate-400 truncate max-w-xs">{{ d.url }}</td>
+        <td class="py-2 pr-4">{{ d.lang }}</td>
+        <td class="py-2 pr-4 text-right">{{ d.n_tokens }}</td>
+        <td class="py-2 text-slate-400">{{ d.created_at }}</td>
+      </tr>
+      {% endfor %}
+    {% else %}
+      <tr><td colspan="5" class="py-3 text-slate-400">No documents yet.</td></tr>
+    {% endif %}
+  </tbody>
+</table>

@@ -1,0 +1,71 @@
+{% extends "base.html" %}
+
+{% block title %}DataForge Dashboard{% endblock %}
+
+{% block content %}
+<section class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-8">
+  <div class="rounded-xl border border-slate-800 bg-slate-900 p-5">
+    <div class="text-xs uppercase text-slate-400">Total crawled</div>
+    <div class="text-3xl font-semibold mt-1">{{ stats.total_crawled }}</div>
+  </div>
+  <div class="rounded-xl border border-slate-800 bg-slate-900 p-5">
+    <div class="text-xs uppercase text-slate-400">Accepted</div>
+    <div class="text-3xl font-semibold mt-1 text-emerald-400">{{ stats.total_accepted }}</div>
+  </div>
+  <div class="rounded-xl border border-slate-800 bg-slate-900 p-5">
+    <div class="text-xs uppercase text-slate-400">Rejected</div>
+    <div class="text-3xl font-semibold mt-1 text-rose-400">{{ stats.total_rejected }}</div>
+  </div>
+</section>
+
+<section class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-8">
+  <div class="rounded-xl border border-slate-800 bg-slate-900 p-5">
+    <h2 class="text-lg font-semibold mb-3">Rejections by filter</h2>
+    {% set max_rej = 1 %}
+    {% for v in stats.per_filter_rejections.values() %}
+      {% if v > max_rej %}{% set max_rej = v %}{% endif %}
+    {% endfor %}
+    {% if stats.per_filter_rejections %}
+      <ul class="space-y-2">
+        {% for name, cnt in stats.per_filter_rejections.items() %}
+        <li>
+          <div class="flex justify-between text-sm text-slate-300">
+            <span>{{ name }}</span>
+            <span>{{ cnt }}</span>
+          </div>
+          <div class="h-2 w-full bg-slate-800 rounded mt-1">
+            <div class="h-2 bg-rose-500 rounded" style="width: {{ (cnt * 100 / (max_rej or 1)) | round(0, 'floor') }}%"></div>
+          </div>
+        </li>
+        {% endfor %}
+      </ul>
+    {% else %}
+      <div class="text-sm text-slate-400">No rejections yet.</div>
+    {% endif %}
+  </div>
+  <div class="rounded-xl border border-slate-800 bg-slate-900 p-5">
+    <h2 class="text-lg font-semibold mb-3">Accepted by language</h2>
+    {% if stats.per_language %}
+      <ul class="space-y-1 text-sm text-slate-300">
+        {% for lang, cnt in stats.per_language.items() %}
+        <li class="flex justify-between"><span>{{ lang }}</span><span>{{ cnt }}</span></li>
+        {% endfor %}
+      </ul>
+    {% else %}
+      <div class="text-sm text-slate-400">No accepted documents yet.</div>
+    {% endif %}
+  </div>
+</section>
+
+<section class="rounded-xl border border-slate-800 bg-slate-900 p-5">
+  <h2 class="text-lg font-semibold mb-3">Recent documents</h2>
+  <div
+    id="docs-table"
+    hx-get="/fragments/docs?limit=10"
+    hx-trigger="load, every 5s"
+    hx-swap="innerHTML"
+  >
+    {% include "docs.html" %}
+  </div>
+</section>
+{% endblock %}

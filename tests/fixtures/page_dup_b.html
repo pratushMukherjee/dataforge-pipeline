@@ -1,0 +1,15 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <title>Introduction to MinHash (Reprint)</title>
+</head>
+<body>
+<main>
+<h1>Introduction to MinHash (Reprint)</h1>
+<p>MinHash is a probabilistic data structure used to estimate the Jaccard similarity between two sets with a tiny memory footprint. It was originally introduced by Andrei Broder in nineteen ninety seven and has become a popular tool for near-duplicate detection in large document collections.</p>
+<p>The core idea is elegant. Given a random permutation of the universe of elements, the minimum element under that permutation is uniformly random within any subset, and the probability that two sets agree on their minimum equals the Jaccard similarity between them. By using many independent permutations and averaging, one obtains an unbiased estimator.</p>
+<p>In practice, rather than storing explicit permutations, implementations use fast universal hash functions. Each hash function acts as a stand-in permutation, and the minimum hash value over the elements of a set forms one component of its signature. Typical production systems use one hundred twenty eight to two hundred fifty six hash functions to balance accuracy and speed.</p>
+<p>MinHash signatures are usually combined with Locality Sensitive Hashing, where the signature is split into bands. Two documents that share at least one identical band become candidates for a pairwise similarity check. This banding trick lets systems find near-duplicates across billions of documents in sub-linear time with tunable precision and recall.</p>
+</main>
+</body>
+</html>
